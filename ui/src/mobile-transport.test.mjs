@@ -32,7 +32,7 @@ test("mobile transport preserves actionable 423 account guidance and normalizes 
       error => {
         assert.equal(error.status, 423);
         assert.equal(error.recovery, "");
-        assert.equal(error.message, "Cage 已锁定。请在电脑上解锁，再重新读取。");
+        assert.equal(error.message, "克劳德工作台 已锁定。请在电脑上解锁，再重新读取。");
         return true;
       },
     );

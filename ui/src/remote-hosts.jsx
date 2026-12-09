@@ -559,7 +559,7 @@ function Environment({ context, refresh, children }) {
         ) : (
           <img className="brand-logo" src={logo} alt="" />
         )}
-        <strong>{ready ? hostName : "Cage"}</strong>
+        <strong>{ready ? hostName : "克劳德工作台"}</strong>
         {ready && (
           <span className="client-toolbar-hint">
             {remote ? tr("SSH · 云端运行") : tr("当前工作环境")}

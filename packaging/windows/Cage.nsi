@@ -31,7 +31,7 @@ ManifestSupportedOS all
 !define APP_ID "io.github.lee-xeo.claude-cage"
 !define UNINSTALL_KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\ClaudeCage"
 !define WEBVIEW2_APP_ID "{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}"
-Name "Cage ${VERSION}"
+Name "克劳德工作台 ${VERSION}"
 OutFile "${OUTPUT_FILE}"
 InstallDir "$LOCALAPPDATA\Programs\Cage"
 InstallDirRegKey HKCU "${UNINSTALL_KEY}" "InstallLocation"
@@ -39,7 +39,7 @@ VIProductVersion "${VERSION_NUMERIC}"
 VIAddVersionKey /LANG=1033 "ProductName" "Cage"
 VIAddVersionKey /LANG=1033 "ProductVersion" "${VERSION}"
 VIAddVersionKey /LANG=1033 "FileVersion" "${VERSION}"
-VIAddVersionKey /LANG=1033 "FileDescription" "Cage Windows Installer"
+VIAddVersionKey /LANG=1033 "FileDescription" "克劳德工作台 Windows Installer"
 VIAddVersionKey /LANG=1033 "LegalCopyright" "Cage contributors"
 
 !ifdef SIGN_SCRIPT
@@ -48,7 +48,7 @@ VIAddVersionKey /LANG=1033 "LegalCopyright" "Cage contributors"
 
 !define MUI_ABORTWARNING
 !define MUI_LANGDLL_ALLLANGUAGES
-!define MUI_LANGDLL_WINDOWTITLE "Cage"
+!define MUI_LANGDLL_WINDOWTITLE "克劳德工作台"
 !define MUI_LANGDLL_INFO "$(CageInstallerLanguage)"
 !define MUI_FINISHPAGE_RUN "$INSTDIR\Cage.exe"
 !define MUI_FINISHPAGE_RUN_NOTCHECKED
@@ -249,7 +249,13 @@ Function LoadShortcutOptions
     ${If} ${FileExists} "$DESKTOP\Cage.lnk"
       StrCpy $DesktopShortcut 1
     ${EndIf}
+    ${If} ${FileExists} "$DESKTOP\克劳德工作台.lnk"
+      StrCpy $DesktopShortcut 1
+    ${EndIf}
     ${If} ${FileExists} "$SMPROGRAMS\Cage\Cage.lnk"
+      StrCpy $StartMenuShortcuts 1
+    ${EndIf}
+    ${If} ${FileExists} "$SMPROGRAMS\克劳德工作台\克劳德工作台.lnk"
       StrCpy $StartMenuShortcuts 1
     ${EndIf}
   ${EndIf}
@@ -734,7 +740,7 @@ Section "Cage" Main
     ${EndIf}
   ${EndIf}
   !insertmacro InstallPhase "registering_installation"
-  WriteRegStr HKCU "${UNINSTALL_KEY}" "DisplayName" "Cage"
+  WriteRegStr HKCU "${UNINSTALL_KEY}" "DisplayName" "克劳德工作台"
   WriteRegStr HKCU "${UNINSTALL_KEY}" "DisplayVersion" "${VERSION}"
   WriteRegStr HKCU "${UNINSTALL_KEY}" "Publisher" "Cage contributors"
   WriteRegStr HKCU "${UNINSTALL_KEY}" "InstallLocation" "$INSTDIR"
@@ -744,19 +750,23 @@ Section "Cage" Main
   WriteRegDWORD HKCU "${UNINSTALL_KEY}" "NoModify" 1
   WriteRegDWORD HKCU "${UNINSTALL_KEY}" "NoRepair" 1
   SetOutPath "$INSTDIR"
+  Delete "$DESKTOP\Cage.lnk"
+  Delete "$SMPROGRAMS\Cage\Cage.lnk"
+  Delete "$SMPROGRAMS\Cage\Uninstall Cage.lnk"
+  RMDir "$SMPROGRAMS\Cage"
   ${If} $DesktopShortcut == 1
-    CreateShortcut "$DESKTOP\Cage.lnk" "$INSTDIR\Cage.exe"
+    CreateShortcut "$DESKTOP\克劳德工作台.lnk" "$INSTDIR\Cage.exe"
   ${Else}
-    Delete "$DESKTOP\Cage.lnk"
+    Delete "$DESKTOP\克劳德工作台.lnk"
   ${EndIf}
   ${If} $StartMenuShortcuts == 1
-    CreateDirectory "$SMPROGRAMS\Cage"
-    CreateShortcut "$SMPROGRAMS\Cage\Cage.lnk" "$INSTDIR\Cage.exe"
-    CreateShortcut "$SMPROGRAMS\Cage\Uninstall Cage.lnk" "$INSTDIR\Uninstall.exe"
+    CreateDirectory "$SMPROGRAMS\克劳德工作台"
+    CreateShortcut "$SMPROGRAMS\克劳德工作台\克劳德工作台.lnk" "$INSTDIR\Cage.exe"
+    CreateShortcut "$SMPROGRAMS\克劳德工作台\卸载克劳德工作台.lnk" "$INSTDIR\Uninstall.exe"
   ${Else}
-    Delete "$SMPROGRAMS\Cage\Cage.lnk"
-    Delete "$SMPROGRAMS\Cage\Uninstall Cage.lnk"
-    RMDir "$SMPROGRAMS\Cage"
+    Delete "$SMPROGRAMS\克劳德工作台\克劳德工作台.lnk"
+    Delete "$SMPROGRAMS\克劳德工作台\卸载克劳德工作台.lnk"
+    RMDir "$SMPROGRAMS\克劳德工作台"
   ${EndIf}
   WriteRegDWORD HKCU "${UNINSTALL_KEY}" "DesktopShortcut" $DesktopShortcut
   WriteRegDWORD HKCU "${UNINSTALL_KEY}" "StartMenuShortcuts" $StartMenuShortcuts
@@ -846,6 +856,10 @@ Section "Uninstall"
   Delete "$SMPROGRAMS\Cage\Cage.lnk"
   Delete "$SMPROGRAMS\Cage\Uninstall Cage.lnk"
   RMDir "$SMPROGRAMS\Cage"
+  Delete "$DESKTOP\克劳德工作台.lnk"
+  Delete "$SMPROGRAMS\克劳德工作台\克劳德工作台.lnk"
+  Delete "$SMPROGRAMS\克劳德工作台\卸载克劳德工作台.lnk"
+  RMDir "$SMPROGRAMS\克劳德工作台"
   DeleteRegKey HKCU "${UNINSTALL_KEY}"
   !insertmacro UninstallPhase "removing_install_directory"
   RMDir "$INSTDIR"

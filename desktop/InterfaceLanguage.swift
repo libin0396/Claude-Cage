@@ -28,6 +28,14 @@ enum CageLanguage {
     }
 
     static func text(_ source: String) -> String { messages[source] ?? source }
+    static let productName = "克劳德工作台"
+
+    static func productText(_ source: String) -> String {
+        text(source)
+            .replacingOccurrences(of: "Cage 工作台", with: productName)
+            .replacingOccurrences(of: "Cage", with: productName)
+    }
+
     // Translations are whole sentences; only the {0} detail is inserted, so word order, spacing and punctuation stay per-language.
     static func format(_ source: String, _ detail: String) -> String { text(source).replacingOccurrences(of: "{0}", with: detail) }
 }

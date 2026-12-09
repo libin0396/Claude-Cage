@@ -361,7 +361,7 @@ export function WorkspaceSidebar({
           title={tr("工作台")}
         >
           <img className="brand-logo" src={logo} alt="" />
-          <span>Cage</span>
+          <span>克劳德工作台</span>
         </button>
         <button
           className="icon-button"

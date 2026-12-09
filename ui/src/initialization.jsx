@@ -29,7 +29,7 @@ function InitializationFrame({ children }) {
   const tr = useTranslation();
   return <main className="initialization">
     <header className="initialization-brand">
-      <img src={logo} alt="" /><strong>Cage</strong><span>{tr("首次设置")}</span>
+      <img src={logo} alt="" /><strong>克劳德工作台</strong><span>{tr("首次设置")}</span>
       <div className="startup-language-slot"><LanguageSettings compact /></div>
     </header>
     {children}

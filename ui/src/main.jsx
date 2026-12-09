@@ -1483,7 +1483,7 @@ function App() {
     document.title =
       (current?.title && current.title !== "新标签页"
         ? current.title + " · "
-        : "") + "Cage";
+        : "") + "克劳德工作台";
     if (current && !current.incognito) rememberActive(active);
   }, [current?.id, current?.url, current?.title, current?.incognito, active, rememberActive]);
   useEffect(() => {
@@ -2050,8 +2050,8 @@ function App() {
     return (
       <>
         <div className="boot-screen">
-          <div className="brand-mark">C</div>
-          <h1>Cage</h1>
+          <img className="brand-mark" src={logo} alt="" />
+          <h1>克劳德工作台</h1>
           <p>
             <LoaderCircle size={16} className="spin" />
             {tr("正在连接工作区…")}
@@ -2408,7 +2408,7 @@ function App() {
             {showHome && (
               <div className="welcome">
                 <div className="welcome-content">
-                  <img className="welcome-logo" src={logo} alt="Cage" />
+                  <img className="welcome-logo" src={logo} alt="克劳德工作台" />
                   {storageRecovery ? <>
                     <h1>{tr("环境存储需要恢复")}</h1>
                     <p className="welcome-subtitle"><SafetyMessage message={status.storage_recovery.error} /></p>
@@ -2438,7 +2438,7 @@ function App() {
                           : tr("Cage 环境已就绪")
                         : setupProxy
                           ? tr("为 Claude 准备独立工作区")
-                          : "Claude Cage"}
+                          : "克劳德工作台"}
                   </h1>
                   {/* One line under the title holds the job or connection
                       state, or else the steps while the environment is

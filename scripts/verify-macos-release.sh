@@ -60,7 +60,8 @@ verify_archive() {
   spctl --assess --type open --context context:primary-signature --verbose=2 "$archive"
   mount="$(mktemp -d)"
   hdiutil attach -readonly -nobrowse -mountpoint "$mount" "$archive" >/dev/null
-  bundle="$mount/Cage.app"
+  bundle="$mount/克劳德工作台.app"
+  if [[ ! -d "$bundle" ]]; then bundle="$mount/Cage.app"; fi
   test "$(/usr/libexec/PlistBuddy -c 'Print :CageVersion' "$bundle/Contents/Info.plist")" = "$version"
   codesign --verify --deep --strict --verbose=2 \
     -R='anchor apple generic and identifier "io.github.lee-xeo.claude-cage" and certificate 1[field.1.2.840.113635.100.6.2.6] exists and certificate leaf[field.1.2.840.113635.100.6.1.13] exists' "$bundle"

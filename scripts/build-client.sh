@@ -61,8 +61,8 @@ if [[ "$platform" == macos ]]; then
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
-<key>CFBundleName</key><string>Cage Client</string>
-<key>CFBundleDisplayName</key><string>Cage Client</string>
+<key>CFBundleName</key><string>克劳德工作台</string>
+<key>CFBundleDisplayName</key><string>克劳德工作台</string>
 <key>CFBundleIdentifier</key><string>io.github.lee-xeo.claude-cage-client</string>
 <key>CFBundleVersion</key><string>1</string>
 <key>CFBundleShortVersionString</key><string>$short_version</string>
@@ -73,7 +73,7 @@ if [[ "$platform" == macos ]]; then
 <key>CFBundlePackageType</key><string>APPL</string>
 <key>LSMinimumSystemVersion</key><string>14.0</string>
 <key>NSHighResolutionCapable</key><true/>
-<key>NSMicrophoneUsageDescription</key><string>Cage only uses your microphone when an application inside the environment requests audio input.</string>
+<key>NSMicrophoneUsageDescription</key><string>克劳德工作台 only uses your microphone when an application inside the environment requests audio input.</string>
 <key>NSAppTransportSecurity</key><dict><key>NSAllowsLocalNetworking</key><true/></dict>
 </dict></plist>
 PLIST

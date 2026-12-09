@@ -76,9 +76,13 @@ function Commit([string]$Old, [string]$Stage, [string]$Receipt) {
 function Test-InstallerTransaction {
     if (!$windows -or $PSVersionTable.PSVersion.Major -lt 7) { throw 'The optional NSIS fixture requires PowerShell 7 on a disposable Windows user.' }
     $key = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\ClaudeCage'
-    $desktop = Join-Path ([Environment]::GetFolderPath('DesktopDirectory')) 'Cage.lnk'
-    $menu = Join-Path ([Environment]::GetFolderPath('Programs')) 'Cage'
-    if ((Test-Path $key) -or (Test-Path -LiteralPath $desktop) -or (Test-Path -LiteralPath $menu)) { throw 'The NSIS fixture refuses an existing Cage registration or shortcuts.' }
+    $desktop = Join-Path ([Environment]::GetFolderPath('DesktopDirectory')) '克劳德工作台.lnk'
+    $menu = Join-Path ([Environment]::GetFolderPath('Programs')) '克劳德工作台'
+    $legacyDesktop = Join-Path ([Environment]::GetFolderPath('DesktopDirectory')) 'Cage.lnk'
+    $legacyMenu = Join-Path ([Environment]::GetFolderPath('Programs')) 'Cage'
+    if ((Test-Path $key) -or @(@($desktop, $menu, $legacyDesktop, $legacyMenu) | Where-Object { Test-Path -LiteralPath $_ }).Count -ne 0) {
+        throw 'The NSIS fixture refuses an existing application registration or shortcuts.'
+    }
     $runtime = $false
     foreach ($hive in @([Microsoft.Win32.RegistryHive]::LocalMachine, [Microsoft.Win32.RegistryHive]::CurrentUser)) {
         $base = [Microsoft.Win32.RegistryKey]::OpenBaseKey($hive, [Microsoft.Win32.RegistryView]::Registry32)

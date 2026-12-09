@@ -277,7 +277,7 @@ export function AccountGate({ children }) {
       <header className="account-gate-header">
         <div className="account-brand">
           <img src={logo} alt="" />
-          Cage
+          克劳德工作台
         </div>
         <div className="startup-language-slot"><LanguageSettings compact /></div>
       </header>

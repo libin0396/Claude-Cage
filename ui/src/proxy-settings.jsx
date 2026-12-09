@@ -1035,7 +1035,7 @@ export function ProxySettings({ status, onApplied, onConfirm, onDirty, onSetupSt
             </span>
           </div>
           <div className="proxy-mini-flow" aria-hidden="true">
-            <span>Cage</span>
+            <span>克劳德工作台</span>
             <ArrowRight size={12} />
             <mark className="is-exit">{tr("出口节点")}</mark>
             <ArrowRight size={12} />
@@ -1060,7 +1060,7 @@ export function ProxySettings({ status, onApplied, onConfirm, onDirty, onSetupSt
             </span>
           </div>
           <div className="proxy-mini-flow" aria-hidden="true">
-            <span>Cage</span>
+            <span>克劳德工作台</span>
             <ArrowRight size={12} />
             <mark className="is-relay">{tr("中转代理")}</mark>
             <ArrowRight size={12} />
@@ -1522,7 +1522,7 @@ export function ProxySettings({ status, onApplied, onConfirm, onDirty, onSetupSt
               )}
               <div className={`proxy-route-preview${routeValid ? " is-complete" : " is-incomplete"}`} aria-label={tr("待应用链路")}>
                 <Route size={15} aria-hidden="true" />
-                <span className="proxy-flow-endpoint">Cage</span>
+                <span className="proxy-flow-endpoint">克劳德工作台</span>
                 {route.map((hop, index) => {
                   const final = index === route.length - 1;
                   const hopOK = !routeValidation.issuesByHop[index];

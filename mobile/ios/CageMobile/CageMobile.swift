@@ -809,7 +809,7 @@ struct CageMobileApp: App {
                         VStack(spacing: 12) {
                             Image("CageMark").resizable().scaledToFit().frame(width: 120, height: 120)
                                 .clipShape(RoundedRectangle(cornerRadius: 16)).accessibilityHidden(true)
-                            Text("Cage").font(.system(size: 36, weight: .semibold, design: .rounded))
+                            Text("克劳德工作台").font(.system(size: 36, weight: .semibold, design: .rounded))
                         }
                         Button {pairing = true} label: {
                             ActionLabel(title: "连接电脑", symbol: "desktopcomputer", height: 60)

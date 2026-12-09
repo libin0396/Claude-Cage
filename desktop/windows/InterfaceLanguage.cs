@@ -20,7 +20,10 @@ internal static class InterfaceLanguage
         }
     }
 
-    public static string Text(string source) => messages.GetValueOrDefault(source, source);
+    public static string Text(string source) => messages.GetValueOrDefault(source, source)
+        .Replace("Claude Cage", "克劳德工作台")
+        .Replace("Cage 工作台", "克劳德工作台")
+        .Replace("Cage", "克劳德工作台");
 
     // Translations are whole sentences; only the {0} detail is inserted, so word order, spacing and punctuation stay per-language.
     public static string Format(string source, string detail) => Text(source).Replace("{0}", detail);

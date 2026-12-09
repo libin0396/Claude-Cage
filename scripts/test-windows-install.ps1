@@ -8,6 +8,14 @@ if (-not $IsWindows) { throw 'Installation smoke tests must run on Windows.' }
 $target = Join-Path $env:LOCALAPPDATA ('Programs/Cage-测试-' + [guid]::NewGuid().ToString('N'))
 $savedKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\ClaudeCage'
 if (Test-Path $savedKey) { throw 'Use a disposable Windows user without an existing Cage installation.' }
+$desktopShortcut = Join-Path ([Environment]::GetFolderPath('DesktopDirectory')) '克劳德工作台.lnk'
+$startMenuDirectory = Join-Path ([Environment]::GetFolderPath('Programs')) '克劳德工作台'
+$legacyDesktopShortcut = Join-Path ([Environment]::GetFolderPath('DesktopDirectory')) 'Cage.lnk'
+$legacyStartMenuDirectory = Join-Path ([Environment]::GetFolderPath('Programs')) 'Cage'
+if (@(@($desktopShortcut, $startMenuDirectory, $legacyDesktopShortcut, $legacyStartMenuDirectory) |
+    Where-Object { Test-Path -LiteralPath $_ }).Count -ne 0) {
+    throw 'Use a disposable Windows user without existing application shortcuts.'
+}
 $fixture = Join-Path $PSScriptRoot 'personal-data-fixture.mjs'
 $manifest = Join-Path ([IO.Path]::GetTempPath()) ('cage-personal-data-' + [guid]::NewGuid().ToString('N') + '.json')
 Invoke-BuildTool 'node' @($fixture, 'seed', $env:USERPROFILE, $manifest)
@@ -37,13 +45,14 @@ function Run-Installer {
         throw "Installer returned $($process.ExitCode), expected $ExpectedExitCode"
     }
 }
-$desktopShortcut = Join-Path ([Environment]::GetFolderPath('DesktopDirectory')) 'Cage.lnk'
-$startMenuDirectory = Join-Path ([Environment]::GetFolderPath('Programs')) 'Cage'
 function Assert-Shortcuts {
     param([bool]$Desktop, [bool]$StartMenu)
     if ((Test-Path -LiteralPath $desktopShortcut) -ne $Desktop) { throw 'Desktop shortcut differs from the installer selection.' }
-    foreach ($name in @('Cage.lnk', 'Uninstall Cage.lnk')) {
+    foreach ($name in @('克劳德工作台.lnk', '卸载克劳德工作台.lnk')) {
         if ((Test-Path -LiteralPath (Join-Path $startMenuDirectory $name)) -ne $StartMenu) { throw "Start menu shortcut differs from the installer selection: $name" }
+    }
+    if ((Test-Path -LiteralPath $legacyDesktopShortcut) -or (Test-Path -LiteralPath $legacyStartMenuDirectory)) {
+        throw 'Legacy shortcuts remain after install or uninstall.'
     }
     if ($Desktop) {
         $shell = New-Object -ComObject Shell.Application
@@ -90,6 +99,17 @@ try { Run-Installer -Update -ExpectedExitCode 2 } finally { $locked.Dispose() }
 Assert-PersonalData
 if ((Get-FileHash -LiteralPath (Join-Path $target 'Cage.exe') -Algorithm SHA256).Hash -ne $before) { throw 'Failed update replaced the existing application.' }
 # Reinstall through the real atomic replacement path. User data must survive.
+# An upgrade from an older installation must also retire legacy shortcuts.
+$shell = New-Object -ComObject WScript.Shell
+$legacyLink = $shell.CreateShortcut($legacyDesktopShortcut)
+$legacyLink.TargetPath = Join-Path $target 'Cage.exe'
+$legacyLink.Save()
+New-Item -ItemType Directory -Path $legacyStartMenuDirectory | Out-Null
+foreach ($entry in @{ 'Cage.lnk' = 'Cage.exe'; 'Uninstall Cage.lnk' = 'Uninstall.exe' }.GetEnumerator()) {
+    $legacyLink = $shell.CreateShortcut((Join-Path $legacyStartMenuDirectory $entry.Key))
+    $legacyLink.TargetPath = Join-Path $target $entry.Value
+    $legacyLink.Save()
+}
 Run-Installer -Update
 Assert-InstalledQemu
 Assert-PersonalData

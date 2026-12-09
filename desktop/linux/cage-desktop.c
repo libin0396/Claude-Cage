@@ -84,6 +84,17 @@ static const char *ui_text(const char *source) {
     const char *message = text_member(app.messages, source);
     return *message ? message : source;
 }
+static char *ui_brand_text(const char *source) {
+    g_auto(GStrv) workbench_parts = g_strsplit(ui_text(source), "Cage 工作台", -1);
+    g_autofree char *workbench = g_strjoinv("克劳德工作台", workbench_parts);
+    g_auto(GStrv) parts = g_strsplit(workbench, "Cage", -1);
+    return g_strjoinv("克劳德工作台", parts);
+}
+static void set_brand_title(void) {
+    g_autofree char *title = app.needs_update
+        ? ui_brand_text("Cage（更新待完成）") : g_strdup("克劳德工作台");
+    gtk_window_set_title(GTK_WINDOW(app.window), title);
+}
 /* Translations are whole sentences; only the {0} detail is inserted, so word order, spacing and punctuation stay per-language. */
 static char *ui_format(const char *source, const char *detail) {
     const char *text = ui_text(source);
@@ -365,7 +376,8 @@ static void reply_error(WebKitScriptMessageReply *reply, const char *message) {
 static char *choose_file(GtkFileChooserAction kind, const char *title, const char *filename) {
     if (app.picker_open) return NULL;
     app.picker_open = TRUE;
-    GtkWidget *dialog = gtk_file_chooser_dialog_new(ui_text(title), GTK_WINDOW(app.window), kind,
+    g_autofree char *branded_title = ui_brand_text(title);
+    GtkWidget *dialog = gtk_file_chooser_dialog_new(branded_title, GTK_WINDOW(app.window), kind,
         ui_text("取消"), GTK_RESPONSE_CANCEL, ui_text(kind == GTK_FILE_CHOOSER_ACTION_SAVE ? "保存" : "选择"), GTK_RESPONSE_ACCEPT, NULL);
     gtk_file_chooser_set_local_only(GTK_FILE_CHOOSER(dialog), TRUE);
     if (kind == GTK_FILE_CHOOSER_ACTION_SAVE) {
@@ -377,7 +389,8 @@ static char *choose_file(GtkFileChooserAction kind, const char *title, const cha
     if (kind != GTK_FILE_CHOOSER_ACTION_SELECT_FOLDER) {
         GtkFileFilter *filter = gtk_file_filter_new();
         gboolean diagnostic = filename && g_str_has_suffix(filename, ".zip");
-        gtk_file_filter_set_name(filter, ui_text(diagnostic ? "诊断包 (*.zip)" : "Cage 主题 (*.json)"));
+        g_autofree char *filter_name = ui_brand_text(diagnostic ? "诊断包 (*.zip)" : "Cage 主题 (*.json)");
+        gtk_file_filter_set_name(filter, filter_name);
         gtk_file_filter_add_pattern(filter, diagnostic ? "*.zip" : "*.json");
         gtk_file_chooser_add_filter(GTK_FILE_CHOOSER(dialog), filter);
     }
@@ -542,7 +555,7 @@ static void notification_send(WebKitScriptMessageReply *reply, JSCContext *conte
     GVariantBuilder actions, hints;
     g_variant_builder_init(&actions, G_VARIANT_TYPE("as"));
     g_variant_builder_add(&actions, "s", "default");
-    g_variant_builder_add(&actions, "s", "Cage");
+    g_variant_builder_add(&actions, "s", "克劳德工作台");
     g_variant_builder_init(&hints, G_VARIANT_TYPE("a{sv}"));
     g_variant_builder_add(&hints, "{sv}", "desktop-entry", g_variant_new_string("io.github.lee_xeo.Cage"));
     if (sound) g_variant_builder_add(&hints, "{sv}", "sound-name", g_variant_new_string("message-new-instant"));
@@ -551,7 +564,7 @@ static void notification_send(WebKitScriptMessageReply *reply, JSCContext *conte
     send->pending = pending_reply(reply, context);
     send->target = g_strdup_printf("%s\n%s", terminal_id, connection_id);
     g_dbus_connection_call(bus, NOTIFY_NAME, NOTIFY_PATH, NOTIFY_NAME, "Notify",
-        g_variant_new("(susssasa{sv}i)", "Cage", 0, "io.github.lee_xeo.Cage", title, body, &actions, &hints, -1),
+        g_variant_new("(susssasa{sv}i)", "克劳德工作台", 0, "io.github.lee_xeo.Cage", title, body, &actions, &hints, -1),
         G_VARIANT_TYPE("(u)"), G_DBUS_CALL_FLAGS_NONE, 5000, NULL, notification_sent, send);
 }
 static void language_refreshed(JsonObject *object, const GError *error, gpointer data) {
@@ -563,7 +576,7 @@ static void language_refreshed(JsonObject *object, const GError *error, gpointer
         gtk_button_set_label(GTK_BUTTON(app.retry), ui_text("重试连接"));
         gtk_button_set_label(GTK_BUTTON(app.existing), ui_text("打开现有环境保存文件"));
         gtk_button_set_label(GTK_BUTTON(app.complete), ui_text("保存后停止环境并完成更新"));
-        gtk_window_set_title(GTK_WINDOW(app.window), app.needs_update ? ui_text("Cage（更新待完成）") : "Cage");
+        set_brand_title();
         reply_json(pending->reply, pending->context, "true");
     }
     pending_free(pending);
@@ -1481,13 +1494,14 @@ static void bootstrapped(JsonObject *object, const GError *error, gpointer data)
     g_uri_unref(uri);
     app.ready = FALSE;
     install_bridge();
-    gtk_window_set_title(GTK_WINDOW(app.window), app.needs_update ? ui_text("Cage（更新待完成）") : "Cage");
+    set_brand_title();
     webkit_web_view_load_uri(app.web, url);
 }
 static void bootstrap(const char *option) {
     if (app.bootstrapping) return;
     app.bootstrapping = TRUE;
-    gtk_label_set_text(GTK_LABEL(app.status), ui_text("正在连接 Cage 工作台…"));
+    g_autofree char *message = ui_brand_text("正在连接 Cage 工作台…");
+    gtk_label_set_text(GTK_LABEL(app.status), message);
     gtk_stack_set_visible_child_name(GTK_STACK(app.stack), "status");
     gtk_widget_hide(app.retry); gtk_widget_hide(app.existing); gtk_widget_hide(app.complete);
     backend("desktop", option, bootstrapped, NULL);
@@ -1496,8 +1510,9 @@ static void retry_clicked(GtkButton *button, gpointer data) { (void)button; (voi
 static void existing_clicked(GtkButton *button, gpointer data) { (void)button; (void)data; bootstrap("--existing"); }
 static void complete_clicked(GtkButton *button, gpointer data) {
     (void)button; (void)data;
+    g_autofree char *message = ui_brand_text("请先保存文件。继续后将停止 Cage 环境并完成后台更新，终端任务会结束，项目和登录状态会保留。");
     GtkWidget *dialog = gtk_message_dialog_new(GTK_WINDOW(app.window), GTK_DIALOG_MODAL, GTK_MESSAGE_QUESTION, GTK_BUTTONS_OK_CANCEL,
-        "%s", ui_text("请先保存文件。继续后将停止 Cage 环境并完成后台更新，终端任务会结束，项目和登录状态会保留。"));
+        "%s", message);
     gboolean accepted = gtk_dialog_run(GTK_DIALOG(dialog)) == GTK_RESPONSE_OK;
     gtk_widget_destroy(dialog);
     if (accepted) bootstrap("--complete-update");
@@ -1691,26 +1706,29 @@ static void menu_action(GSimpleAction *simple, GVariant *parameter, gpointer dat
     } else if (!strcmp(name, "quit")) {
         request_quit();
     } else if (!strcmp(name, "updates")) {
+        g_autofree char *message = ui_brand_text("Linux 版本通过安装包更新。请保存文件、停止环境并退出 Cage，再安装已核对摘要的官方新版本。");
         GtkWidget *dialog = gtk_message_dialog_new(GTK_WINDOW(app.window), GTK_DIALOG_MODAL, GTK_MESSAGE_INFO, GTK_BUTTONS_CLOSE,
-            "%s", ui_text("Linux 版本通过安装包更新。请保存文件、停止环境并退出 Cage，再安装已核对摘要的官方新版本。"));
+            "%s", message);
         gtk_dialog_run(GTK_DIALOG(dialog)); gtk_widget_destroy(dialog);
     } else if (!strcmp(name, "about")) {
-        gtk_show_about_dialog(GTK_WINDOW(app.window), "program-name", "Cage", "version", CAGE_VERSION,
+        gtk_show_about_dialog(GTK_WINDOW(app.window), "program-name", "克劳德工作台", "version", CAGE_VERSION,
             "comments", ui_text("本机隔离编码工作区"), "license-type", GTK_LICENSE_MIT_X11, NULL);
     } else action(name);
 }
 static void update_menu(void) {
     GMenu *file = g_menu_new(), *settings = g_menu_new(), *help = g_menu_new();
+    g_autofree char *quit_label = ui_brand_text("退出 Cage…");
+    g_autofree char *about_label = ui_brand_text("关于 Cage");
     g_menu_append(file, ui_text("打开项目…"), "app.openProject");
     g_menu_append(file, ui_text("新建网页"), "app.newTab");
     g_menu_append(file, ui_text("新建终端"), "app.newTerminal");
     g_menu_append(file, ui_text("关闭当前标签"), "app.closeTab");
     g_menu_append(file, ui_text("重新加载界面"), "app.reloadWorkbench");
     g_menu_append(file, ui_text("关闭窗口（保留环境）"), "app.closeWindow");
-    g_menu_append(file, ui_text("退出 Cage…"), "app.quit");
+    g_menu_append(file, quit_label, "app.quit");
     g_menu_append(settings, ui_text("打开设置"), "app.settings");
     g_menu_append(settings, ui_text("应用更新…"), "app.updates");
-    g_menu_append(help, ui_text("关于 Cage"), "app.about");
+    g_menu_append(help, about_label, "app.about");
     g_menu_remove_all(app.menu);
     g_menu_append_submenu(app.menu, ui_text("文件"), G_MENU_MODEL(file));
     g_menu_append_submenu(app.menu, ui_text("设置"), G_MENU_MODEL(settings));
@@ -1722,7 +1740,7 @@ static void create_window(void) {
     /* The layout owns its menu bar. Global menu modules may publish it back
      * to GtkApplication; rendering that model again recurses on Wayland. */
     gtk_application_window_set_show_menubar(GTK_APPLICATION_WINDOW(app.window), FALSE);
-    gtk_window_set_title(GTK_WINDOW(app.window), "Cage");
+    gtk_window_set_title(GTK_WINDOW(app.window), "克劳德工作台");
     gtk_window_set_default_size(GTK_WINDOW(app.window), 1280, 850);
     gtk_widget_set_size_request(app.window, 820, 580);
     gtk_window_set_icon_name(GTK_WINDOW(app.window), "io.github.lee_xeo.Cage");
@@ -1755,7 +1773,8 @@ static void create_window(void) {
     GtkWidget *status_box = gtk_box_new(GTK_ORIENTATION_VERTICAL, 16);
     gtk_widget_set_margin_start(status_box, 48); gtk_widget_set_margin_end(status_box, 48);
     gtk_widget_set_margin_top(status_box, 48); gtk_widget_set_valign(status_box, GTK_ALIGN_START);
-    app.status = gtk_label_new(ui_text("正在启动 Cage 工作台…"));
+    g_autofree char *startup_message = ui_brand_text("正在启动 Cage 工作台…");
+    app.status = gtk_label_new(startup_message);
     gtk_label_set_line_wrap(GTK_LABEL(app.status), TRUE);
     gtk_label_set_xalign(GTK_LABEL(app.status), 0);
     gtk_box_pack_start(GTK_BOX(status_box), app.status, FALSE, FALSE, 0);

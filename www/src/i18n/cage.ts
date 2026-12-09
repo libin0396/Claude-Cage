@@ -56,12 +56,12 @@ function readCopy(language: typeof languages[number]) {
   const isChinese = language.code === 'zh' || language.code === 'zh-TW';
   const limit = plain(bullets(boundaries.body).at(-1)!);
   return {
-    ...language, title: `Claude Cage — ${plain(slogan)}`, description: reasonParagraphs[1],
-    home: 'Claude Cage', start: quick.title, boundary: boundaries.title,
-    hero: isChinese ? '把 Claude 大小姐' : 'Claude Cage',
-    heroAccent: language.code === 'zh' ? '关起来。' : language.code === 'zh-TW' ? '關起來。' : '',
+    ...language, title: '克劳德工作台', description: reasonParagraphs[1].replace(/Claude Cage/g, '克劳德工作台'),
+    home: '克劳德工作台', start: quick.title, boundary: boundaries.title,
+    hero: '克劳德工作台',
+    heroAccent: '',
     tagline: isChinese ? plain(slogan).split(/[，,]/).slice(1).join('，') : plain(slogan),
-    intro: reasonParagraphs[1], requirements: 'macOS · Windows · Linux · Android · iOS', artAlt: 'Claude Cage',
+    intro: reasonParagraphs[1].replace(/Claude Cage/g, '克劳德工作台'), requirements: 'macOS · Windows · Linux · Android · iOS', artAlt: '克劳德工作台',
     philosophyTitle: philosophy.title, philosophyPremises, philosophyLead, philosophyGoals,
     why: reason.title, whyText: reasonParagraphs[0], whyNote: limit,
     keyFeatures: bullets(reason.body).map(plain),

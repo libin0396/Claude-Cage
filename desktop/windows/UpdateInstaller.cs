@@ -289,7 +289,7 @@ internal static class UpdateInstaller
                 // The launch guard reads a held transaction as an update in progress,
                 // so opening Cage would do nothing until this dialog is dismissed.
                 transaction?.Dispose(); transaction = null;
-                MessageBoxW(IntPtr.Zero, detail, "Cage 更新需要恢复", 0x00010010);
+                MessageBoxW(IntPtr.Zero, detail, "克劳德工作台更新需要恢复", 0x00010010);
             }
             return 1;
         }

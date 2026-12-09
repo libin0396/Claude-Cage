@@ -266,10 +266,10 @@ function initMarketplace() {
 
     // Install guide box
     const installSection = el('section', 'pm-detail-install');
-    installSection.append(el('h3', undefined, '在 Cage 中一键安装'));
+    installSection.append(el('h3', undefined, '在工作台中一键安装'));
     const steps = el('ol', 'pm-install-steps');
     const step1 = el('li');
-    step1.append('打开 Cage 应用，在左侧栏进入 ');
+    step1.append('打开克劳德工作台，在左侧栏进入 ');
     step1.append(el('strong', undefined, '插件'));
     step1.append(' 并开启总开关。');
     const step2 = el('li');
@@ -277,7 +277,7 @@ function initMarketplace() {
     step2.append(el('strong', undefined, '插件市场'));
     step2.append('，搜索 ');
     step2.append(el('code', undefined, plugin.name));
-    step2.append(' 点击安装，Cage 会自动下载并校验 SHA-256。');
+    step2.append(' 点击安装，工作台会自动下载并校验 SHA-256。');
     const step3 = el('li');
     step3.textContent =
       plugin.kind === 'host'

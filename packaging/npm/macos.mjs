@@ -139,8 +139,13 @@ export async function installRelease(plan, currentCLI) {
     try {
       await run('/usr/bin/hdiutil', ['attach', '-readonly', '-nobrowse', '-noautoopen', '-mountpoint', mount, plan.path], tools);
       attached = true;
-      const source = join(mount, 'Cage.app');
-      if ((await lstat(source)).isSymbolicLink()) throw new Error('Invalid application in the official disk image.');
+      let source = join(mount, '克劳德工作台.app');
+      const info = await lstat(source).catch(error => {
+        if (error.code !== 'ENOENT') throw error;
+        source = join(mount, 'Cage.app');
+        return lstat(source);
+      });
+      if (info.isSymbolicLink()) throw new Error('Invalid application in the official disk image.');
       await run('/usr/bin/ditto', [source, copy], tools);
     } finally {
       if (attached) {
